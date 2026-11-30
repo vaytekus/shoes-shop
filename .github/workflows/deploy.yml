@@ -74,10 +74,11 @@ jobs:
           echo "${{ secrets.SERVER_SSH_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh -o StrictHostKeyChecking=no \
-              -o ProxyCommand="cloudflared access ssh --hostname ${{ secrets.SERVER_HOST }}" \
-              -i ~/.ssh/deploy_key \
-              ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
-              "cd ~/shoes-shop-deploy && docker compose pull catalog-api && docker compose up -d catalog-api"
+          -o ProxyCommand="cloudflared access ssh --hostname ${{ secrets.SERVER_HOST }} --service-token-id $CF_ACCESS_CLIENT_ID --service-token-secret $CF_ACCESS_CLIENT_SECRET" \
+          -i ~/.ssh/deploy_key \
+          ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
+          "cd ~/shoes-shop-deploy && docker compose pull catalog-api && docker compose up -d catalog-api"
+
   deploy-basket:
     needs: changes
     if: needs.changes.outputs.basket == 'true'
@@ -116,10 +117,11 @@ jobs:
           echo "${{ secrets.SERVER_SSH_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh -o StrictHostKeyChecking=no \
-              -o ProxyCommand="cloudflared access ssh --hostname ${{ secrets.SERVER_HOST }}" \
-              -i ~/.ssh/deploy_key \
-              ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
-              "cd ~/shoes-shop-deploy && docker compose pull basket-api && docker compose up -d basket-api"
+          -o ProxyCommand="cloudflared access ssh --hostname ${{ secrets.SERVER_HOST }} --service-token-id $CF_ACCESS_CLIENT_ID --service-token-secret $CF_ACCESS_CLIENT_SECRET" \
+          -i ~/.ssh/deploy_key \
+          ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
+          "cd ~/shoes-shop-deploy && docker compose pull basket-api && docker compose up -d basket-api"
+
   deploy-order:
     needs: changes
     if: needs.changes.outputs.order == 'true'
@@ -158,10 +160,11 @@ jobs:
           echo "${{ secrets.SERVER_SSH_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh -o StrictHostKeyChecking=no \
-              -o ProxyCommand="cloudflared access ssh --hostname ${{ secrets.SERVER_HOST }}" \
-              -i ~/.ssh/deploy_key \
-              ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
-              "cd ~/shoes-shop-deploy && docker compose pull order-api && docker compose up -d order-api"
+          -o ProxyCommand="cloudflared access ssh --hostname ${{ secrets.SERVER_HOST }} --service-token-id $CF_ACCESS_CLIENT_ID --service-token-secret $CF_ACCESS_CLIENT_SECRET" \
+          -i ~/.ssh/deploy_key \
+          ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
+          "cd ~/shoes-shop-deploy && docker compose pull order-api && docker compose up -d order-api"
+
   deploy-wishlist:
     needs: changes
     if: needs.changes.outputs.wishlist == 'true'
@@ -200,7 +203,7 @@ jobs:
           echo "${{ secrets.SERVER_SSH_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh -o StrictHostKeyChecking=no \
-              -o ProxyCommand="cloudflared access ssh --hostname ${{ secrets.SERVER_HOST }}" \
-              -i ~/.ssh/deploy_key \
-              ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
-              "cd ~/shoes-shop-deploy && docker compose pull wishlist-api && docker compose up -d wishlist-api"
+          -o ProxyCommand="cloudflared access ssh --hostname ${{ secrets.SERVER_HOST }} --service-token-id $CF_ACCESS_CLIENT_ID --service-token-secret $CF_ACCESS_CLIENT_SECRET" \
+          -i ~/.ssh/deploy_key \
+          ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
+          "cd ~/shoes-shop-deploy && docker compose pull wishlist-api && docker compose up -d wishlist-api"
