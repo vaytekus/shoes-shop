@@ -250,7 +250,7 @@ jobs:
           echo "${{ secrets.SERVER_SSH_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh -o StrictHostKeyChecking=no \
-          -o ProxyCommand="cloudflared access ssh --hostname ${{ secrets.SERVER_HOST }} --service-token-id $CF_ACCESS_CLIENT_ID --service-token-secret $CF_ACCESS_CLIENT_SECRET" \ 
+          -o ProxyCommand="cloudflared access ssh --hostname ${{ secrets.SERVER_HOST }} --service-token-id $CF_ACCESS_CLIENT_ID --service-token-secret $CF_ACCESS_CLIENT_SECRET" \
           -i ~/.ssh/deploy_key \
           ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} \
           "cd ~/shoes-shop-deploy && docker compose pull user-api && docker compose up -d user-api"
