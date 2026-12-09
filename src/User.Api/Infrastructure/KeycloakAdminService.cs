@@ -49,7 +49,8 @@ public class KeycloakAdminService(HttpClient http, IConfiguration config)
             firstName,
             lastName,
             enabled = true,
-            requiredActions = new [] { "VERIFY_EMAIL" },
+            // requiredActions = new [] { "VERIFY_EMAIL" },
+            emailVerified = true,
             credentials = new[]
             {
                 new { type = "password", value = password, temporary = false }
@@ -68,11 +69,11 @@ public class KeycloakAdminService(HttpClient http, IConfiguration config)
 
         var userId = response.Headers.Location!.ToString().Split('/').Last();
 
-        var redirectUri = Uri.EscapeDataString("http://localhost:3000/login");
-
-        await http.PutAsync(
-        $"/admin/realms/{_realm}/users/{userId}/send-verify-email?client_id=shoes-shop-client&redirect_uri={redirectUri}",
-        null);
+        // var redirectUri = Uri.EscapeDataString("http://localhost:3000/login");
+        //
+        // await http.PutAsync(
+        // $"/admin/realms/{_realm}/users/{userId}/send-verify-email?client_id=shoes-shop-client&redirect_uri={redirectUri}",
+        // null);
         return userId;
     }
 
