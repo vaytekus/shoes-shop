@@ -10,7 +10,7 @@ var redis = builder.AddRedis("redis")
     .WithDataVolume()
     .WithHostPort(6379);
 
-var keycloak = builder.AddKeycloak("keycloak", port: 8080)
+var keycloak = builder.AddKeycloak("keycloak")
     .WithDataVolume()
     .WithRealmImport("KeycloakConfig");
 
@@ -39,11 +39,12 @@ var basket = builder.AddProject<Projects.Basket_Api>("basket")
     .WaitFor(redis)
     .WaitFor(rabbitmq);
 
+var wishlistDb = postgres.AddDatabase("wishlist-db");
+
 var wishlist = builder.AddProject<Projects.Wishlist_Api>("wishlist")
-    .WithReference(redis)
-    .WithReference(redis.GetEndpoint("tcp"))
+    .WithReference(wishlistDb)
     .WithReference(rabbitmq)
-    .WaitFor(redis)
+    .WaitFor(wishlistDb)
     .WaitFor(rabbitmq);
 
 var orderDb = postgres.AddDatabase("order-db");

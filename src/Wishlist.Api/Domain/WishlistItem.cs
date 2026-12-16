@@ -4,6 +4,8 @@ namespace Wishlist.Api.Domain;
 
 public class WishlistItem
 {
+    public Guid Id { get; set; }
+    public string CustomerId { get; set; }
     public Guid ProductId { get; set; }
     public string ProductName { get; set; } = null!;
     public decimal Price { get; set; }

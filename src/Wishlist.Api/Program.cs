@@ -1,17 +1,12 @@
 using System.Linq;
 using System.Security.Claims;
 using System.Text.Json.Serialization;
-using System.Threading.Tasks;
 using FluentValidation;
 using MassTransit;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
-using StackExchange.Redis;
 using Wishlist.Api.Behaviors;
 using Wishlist.Api.Exceptions;
 using Wishlist.Api.Features.Wishlist;
@@ -53,21 +48,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
-builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
-{
-        var tcpUrl = builder.Configuration["services__redis__tcp__0"];
-        if (builder.Environment.IsDevelopment() && tcpUrl != null)
-        {
-            var hostPort = tcpUrl.Replace("tcp://", "");
-            var sslCs = builder.Configuration.GetConnectionString("redis") ?? "";
-            var match = System.Text.RegularExpressions.Regex.Match(sslCs, @"password=([^,]+)");
-            var cs = match.Success ? $"{hostPort},password={match.Groups[1].Value}" : hostPort;
-            return ConnectionMultiplexer.Connect(cs);
-        }
-
-        var opts = ConfigurationOptions.Parse(builder.Configuration.GetConnectionString("redis")!);
-        return ConnectionMultiplexer.Connect(opts);
-    });
+builder.AddNpgsqlDbContext<WishListDbContext>("wishlist-db");
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
@@ -93,6 +74,12 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<WishListDbContext>();
+    await db.Database.MigrateAsync();
+}
 
 app.UseExceptionHandler();
 app.UseAuthentication();
