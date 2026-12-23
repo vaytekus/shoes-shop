@@ -8,8 +8,10 @@ using MassTransit;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Http.Resilience;
 using Order.Api.Features;
 using Order.Api.Infrastructure;
+using Polly;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -79,10 +81,50 @@ builder.Services.AddDbContext<OrderDbContext>(options =>
         .UseSnakeCaseNamingConvention()
     );
 
-builder.Services.AddHttpClient<NovaPoshtaTrackingClient>();
 builder.Services.AddHostedService<OrderTrackingBackgroundService>();
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
 builder.Services.AddHttpClient<CatalogClient>(c =>
-    c.BaseAddress = new Uri("https+http://catalog"));
+    c.BaseAddress = new Uri("https+http://catalog"))
+        .AddResilienceHandler("catalog", builder => {
+            builder.AddTimeout(TimeSpan.FromSeconds(8));
+            builder.AddRetry(new HttpRetryStrategyOptions
+            {
+                MaxRetryAttempts = 2, Delay = TimeSpan.FromSeconds(1), BackoffType = DelayBackoffType.Exponential,
+            });
+
+            builder.AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions
+            {
+                SamplingDuration = TimeSpan.FromSeconds(30), FailureRatio = 0.5, MinimumThroughput = 5, BreakDuration = TimeSpan.FromSeconds(15),
+            });
+
+            builder.AddTimeout(TimeSpan.FromSeconds(3));
+        });
+
+builder.Services.AddHttpClient<NovaPoshtaTrackingClient>()
+    .AddResilienceHandler("nova-poshta", builder =>
+    {
+        builder.AddTimeout(TimeSpan.FromSeconds(20));
+
+        builder.AddRetry(new HttpRetryStrategyOptions
+        {
+            MaxRetryAttempts = 3,
+            Delay = TimeSpan.FromSeconds(2),
+            BackoffType = DelayBackoffType.Exponential,
+        });
+
+        builder.AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions
+        {
+            SamplingDuration = TimeSpan.FromSeconds(60),
+            FailureRatio = 0.5,
+            MinimumThroughput = 5,
+            BreakDuration = TimeSpan.FromSeconds(30),
+        });
+
+        builder.AddTimeout(TimeSpan.FromSeconds(10));
+    });
 
 builder.Services.AddMassTransit(x => {
     x.UsingRabbitMq((ctx, cfg) => {
@@ -91,9 +133,6 @@ builder.Services.AddMassTransit(x => {
 });
 
 builder.Services.AddOpenApi();
-
-builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
 
