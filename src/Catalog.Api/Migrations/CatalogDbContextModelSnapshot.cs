@@ -44,6 +44,57 @@ namespace Catalog.Api.Migrations
                     b.ToTable("categories", (string)null);
                 });
 
+            modelBuilder.Entity("Catalog.Api.Domain.ProcessingPreset", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("EngineType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("engine_type");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Settings")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("settings");
+
+                    b.HasKey("Id")
+                        .HasName("pk_processing_presets");
+
+                    b.ToTable("processing_presets", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("a1b2c3d4-0001-0001-0001-000000000001"),
+                            EngineType = "ImageSharp",
+                            Name = "Resize 1000×1000",
+                            Settings = "{\"width\":1000,\"height\":1000}"
+                        },
+                        new
+                        {
+                            Id = new Guid("a1b2c3d4-0001-0001-0001-000000000002"),
+                            EngineType = "ImageSharp",
+                            Name = "White BG + Padding",
+                            Settings = "{\"width\":1000,\"height\":1000,\"bgColor\":\"#FFFFFF\",\"padding\":40}"
+                        },
+                        new
+                        {
+                            Id = new Guid("a1b2c3d4-0001-0001-0001-000000000003"),
+                            EngineType = "ImageSharp",
+                            Name = "Color Correction",
+                            Settings = "{\"width\":1000,\"height\":1000,\"brightness\":1.05,\"contrast\":1.1}"
+                        });
+                });
+
             modelBuilder.Entity("Catalog.Api.Domain.Product", b =>
                 {
                     b.Property<Guid>("Id")
@@ -161,6 +212,16 @@ namespace Catalog.Api.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("IsProcessed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_processed");
+
+                    b.Property<Guid?>("OriginalImageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("original_image_id");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer")
                         .HasColumnName("sort_order");
@@ -176,6 +237,9 @@ namespace Catalog.Api.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_product_images");
+
+                    b.HasIndex("OriginalImageId")
+                        .HasDatabaseName("ix_product_images_original_image_id");
 
                     b.HasIndex("VariantId")
                         .HasDatabaseName("ix_product_images_variant_id");

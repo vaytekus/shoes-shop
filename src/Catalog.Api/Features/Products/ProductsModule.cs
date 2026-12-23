@@ -9,7 +9,9 @@ using Catalog.Api.Features.Products.Commands.Products.UpdateProduct;
 using Catalog.Api.Features.Products.Commands.Sizes.UpdateSize;
 using Catalog.Api.Features.Products.Commands.Variants.UpdateVariant;
 using Catalog.Api.Features.Products.Commands.Images.UploadProductImages;
+using Catalog.Api.Features.Products.Commands.Images.ProcessImages;
 using Catalog.Api.Features.Products.Commands.ReindexProducts;
+using Catalog.Api.Features.Products.Queries.GetPresets;
 using Catalog.Api.Features.Products.Commands.Variants.CreateVariant;
 using Catalog.Api.Features.Products.Commands.Variants.DeleteVariant;
 using Catalog.Api.Features.Products.Commands.Variants.SetPrimaryVariant;
@@ -94,6 +96,16 @@ public static class ProductsModule
         group.MapDelete("/{id:guid}/variants/{variantId:guid}/images", DeleteImageEndpoint.Handle)
             .WithName("DeleteVariantImages")
             .WithSummary("DeleteVariantImages");
+
+        group.MapPost("/{id:guid}/variants/{variantId:guid}/images/process", ProcessImagesEndpoint.Handle)
+            .WithName("ProcessImages")
+            .WithSummary("ProcessImages")
+            .RequireAuthorization("AdminOnly");
+
+        group.MapGet("/presets", GetPresetsEndpoint.Handle)
+            .WithName("GetPresets")
+            .WithSummary("GetPresets")
+            .RequireAuthorization("AdminOnly");
 
         group.MapPut("/{id:guid}/variants/reorder", ReorderVariantsEndpoint.Handle)
             .WithName("ReorderVariants")

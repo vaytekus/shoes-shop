@@ -91,6 +91,8 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.AddAzureBlobClient("azure-blobs");
 builder.Services.AddScoped<BlobStorageService>();
 builder.Services.AddScoped<UploadProductImagesValidator>();
+builder.Services.AddSingleton<Catalog.Api.Infrastructure.ImageProcessing.IImageProcessor,
+    Catalog.Api.Infrastructure.ImageProcessing.ImageSharpProcessor>();
 
 builder.AddElasticsearchClient("elasticsearch");
 
